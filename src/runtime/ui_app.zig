@@ -1728,6 +1728,7 @@ pub fn UiAppWithFeatures(comptime ModelT: type, comptime MsgT: type, comptime fe
                     .access_fn = effectsKeyboardInputAccess,
                 },
                 .open_file_dialog_fn = effectsOpenFileDialog,
+                .save_file_dialog_fn = effectsSaveFileDialog,
             });
             if (runtime.options.session_recorder) |recorder| {
                 if (self.options.recording_policy) |policy| recorder.recording_policy = policy;
@@ -7360,6 +7361,12 @@ fn effectsSendKeyChord(context: *anyopaque, chord: platform.KeyChord) anyerror!v
 fn effectsKeyboardInputAccess(context: *anyopaque, prompt: bool) anyerror!platform.KeyboardInputAccess {
     const runtime: *Runtime = @ptrCast(@alignCast(context));
     return runtime.keyboardInputAccess(prompt);
+}
+
+fn effectsSaveFileDialog(context: *anyopaque, default_name: []const u8, buffer: []u8) anyerror!?[]const u8 {
+    const runtime: *Runtime = @ptrCast(@alignCast(context));
+    if (!security.hasPermission(runtime.options.security.permissions, security.permission_dialog)) return error.PermissionDenied;
+    return runtime.showSaveDialog(.{ .default_name = default_name }, buffer);
 }
 
 fn effectsOpenFileDialog(context: *anyopaque, title: []const u8, buffer: []u8) anyerror!platform.OpenDialogResult {
