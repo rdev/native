@@ -387,7 +387,7 @@ pub fn RuntimeWindowViews(comptime Runtime: type) type {
                     }
                     const main_label = coordination.equal(policy, view.label, "main");
                     var exists = main_label;
-                    for (self.views[0..self.view_count]) |stored| {
+                    for (self.views[0..self.view_count]) |*stored| {
                         if (stored.open and stored.window_id == window_id and coordination.equal(policy, stored.label, view.label)) exists = true;
                     }
                     for (self.webviews[0..self.webview_count]) |stored| {

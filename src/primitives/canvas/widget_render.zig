@@ -185,8 +185,9 @@ pub fn emitWidgetTree(builder: *Builder, widget: Widget, tokens: DesignTokens) E
     const parent_scrim_viewport = scrim_viewport;
     defer scrim_viewport = parent_scrim_viewport;
     scrim_viewport = widget.frame.normalized();
+    const parent_visible_bounds = tree_visible_bounds;
+    defer tree_visible_bounds = parent_visible_bounds;
     tree_visible_bounds = widget.frame.normalized();
-    defer tree_visible_bounds = null;
     try emitWidgetDepth(builder, widget, tokens, 0);
 }
 

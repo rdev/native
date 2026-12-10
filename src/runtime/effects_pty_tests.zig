@@ -333,11 +333,12 @@ test "the replay verdict queue grows past its inline window and stays keyed" {
 }
 
 test "settle refuses replay write-count divergence in both directions" {
+    var fx: DirectFx = undefined;
     // Leftover verdicts: the replayed updates wrote FEWER times than
     // the recording. No checkpoint necessarily moves (nothing consumed
     // the verdict), so only the end-of-journal settle makes it loud.
     {
-        var fx = DirectFx.init(testing.allocator);
+        fx = DirectFx.init(testing.allocator);
         defer fx.deinit();
         fx.armReplay();
         try fx.pushReplayPtyWriteVerdict(82, true);
@@ -348,7 +349,7 @@ test "settle refuses replay write-count divergence in both directions" {
     // fire-and-forget caller ignores it, changing no state), so again
     // only settle catches it.
     {
-        var fx = DirectFx.init(testing.allocator);
+        fx = DirectFx.init(testing.allocator);
         defer fx.deinit();
         fx.armReplay();
         fx.ptySpawn(.{ .key = 82, .argv = &.{"sh"}, .on_event = DirectFx.ptyMsg(.pty) });
@@ -359,7 +360,7 @@ test "settle refuses replay write-count divergence in both directions" {
     // for: same count, same result, still divergent input — the keyed
     // comparison catches what a global boolean sequence would pass.
     {
-        var fx = DirectFx.init(testing.allocator);
+        fx = DirectFx.init(testing.allocator);
         defer fx.deinit();
         fx.armReplay();
         fx.ptySpawn(.{ .key = 82, .argv = &.{"sh"}, .on_event = DirectFx.ptyMsg(.pty) });
@@ -371,7 +372,7 @@ test "settle refuses replay write-count divergence in both directions" {
     // The clock feed settles by the same rule: a journaled value never
     // consumed (the replayed updates read the clock fewer times)...
     {
-        var fx = DirectFx.init(testing.allocator);
+        fx = DirectFx.init(testing.allocator);
         defer fx.deinit();
         fx.armReplay();
         try fx.pushReplayClock(1_000);
@@ -380,7 +381,7 @@ test "settle refuses replay write-count divergence in both directions" {
     // ...and a read past the journaled values (answered 0 optimistically,
     // which need not move any checkpoint) both fail the settle.
     {
-        var fx = DirectFx.init(testing.allocator);
+        fx = DirectFx.init(testing.allocator);
         defer fx.deinit();
         fx.armReplay();
         try testing.expectEqual(@as(i64, 0), fx.wallMs());
@@ -389,7 +390,7 @@ test "settle refuses replay write-count divergence in both directions" {
     // A fed result still awaiting delivery: the journal ended before
     // the event that consumed it live — truncation, not success.
     {
-        var fx = DirectFx.init(testing.allocator);
+        fx = DirectFx.init(testing.allocator);
         defer fx.deinit();
         fx.armReplay();
         fx.ptySpawn(.{ .key = 85, .argv = &.{"sh"}, .on_event = DirectFx.ptyMsg(.pty) });
@@ -404,7 +405,7 @@ test "settle refuses replay write-count divergence in both directions" {
     // LINE still queued at the journal's end is the identical
     // truncation, and delivering it settles clean.
     {
-        var fx = DirectFx.init(testing.allocator);
+        fx = DirectFx.init(testing.allocator);
         defer fx.deinit();
         fx.armReplay();
         fx.spawn(.{ .key = 86, .argv = &.{"sh"}, .on_line = DirectFx.lineMsg(.line), .on_exit = DirectFx.exitMsg(.exit) });
@@ -417,7 +418,7 @@ test "settle refuses replay write-count divergence in both directions" {
     // Journaled environment deliveries never consumed settle by the
     // clock's rule too.
     {
-        var fx = DirectFx.init(testing.allocator);
+        fx = DirectFx.init(testing.allocator);
         defer fx.deinit();
         fx.armReplay();
         try fx.pushReplayEnv("appearance", "dark");
@@ -425,7 +426,7 @@ test "settle refuses replay write-count divergence in both directions" {
     }
     // Exact consumption settles clean.
     {
-        var fx = DirectFx.init(testing.allocator);
+        fx = DirectFx.init(testing.allocator);
         defer fx.deinit();
         fx.armReplay();
         fx.ptySpawn(.{ .key = 83, .argv = &.{"sh"}, .on_event = DirectFx.ptyMsg(.pty) });
