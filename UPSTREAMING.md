@@ -153,6 +153,10 @@ Zig 0.16.0), and added four correctness fixes:
 - Capped `scroll_mutation_policy.kineticSelection` at
   `max_compiled_policy_widget_nodes_per_view` (1024) so non-test desktop
   builds (2048-node budget) compile cleanly alongside compiled policies.
+- Copied `packed struct` fields before taking pointers in
+  `ui_markup_view.zig` (`resolveOnOwned` / `resolveOn`) so models containing
+  bit-packed structs such as `std.EnumSet` compile under Zig 0.16's bit-aligned
+  pointer rules.
 - Reused a single `DirectFx` stack slot across sub-cases in
   `effects_pty_tests.zig` to stay within macOS's 8 MiB debug test stack.
 

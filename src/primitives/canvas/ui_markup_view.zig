@@ -5669,7 +5669,13 @@ fn resolveOnOwned(comptime T: type, owner: markup.expr.Policy, value: *const T, 
         switch (action.action) {
             68 => inline for (@typeInfo(T).@"struct".fields, 0..) |field, i| {
                 if (action.fields[0] == i) {
-                    if (action.fields[1] != 0) return resolveOnOwned(field.type, owner, &@field(value, field.name), path[action.fields[1]..], arena);
+                    if (action.fields[1] != 0) {
+                        if (comptime @typeInfo(T).@"struct".layout == .@"packed") {
+                            const field_value = @field(value, field.name);
+                            return resolveOnOwned(field.type, owner, &field_value, path[action.fields[1]..], arena);
+                        }
+                        return resolveOnOwned(field.type, owner, &@field(value, field.name), path[action.fields[1]..], arena);
+                    }
                     return valueOf(field.type, @field(value, field.name));
                 }
             },
@@ -5713,6 +5719,10 @@ fn resolveOn(comptime T: type, value: *const T, path: []const u8, arena: ?std.me
             inline for (@typeInfo(T).@"struct".fields) |field| {
                 if (std.mem.eql(u8, field.name, head)) {
                     if (tail) |rest| {
+                        if (comptime @typeInfo(T).@"struct".layout == .@"packed") {
+                            const field_value = @field(value, field.name);
+                            return resolveNested(field.type, &field_value, rest, arena);
+                        }
                         return resolveNested(field.type, &@field(value, field.name), rest, arena);
                     }
                     return valueOf(field.type, @field(value, field.name));
