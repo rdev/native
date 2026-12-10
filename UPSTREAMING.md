@@ -152,6 +152,9 @@ Zig 0.16.0), and added four correctness fixes:
 - Restored the Wasm/test `max_chart_path_elements_per_frame` budget to 2048
   (matching upstream and `perf/runtime-layout-and-motion`) while keeping
   32768 for native desktop builds.
+- Capped `scroll_mutation_policy.kineticSelection` at
+  `max_compiled_policy_widget_nodes_per_view` (1024) so non-test desktop
+  builds (2048-node budget) compile cleanly alongside compiled policies.
 - Reused a single `DirectFx` stack slot across sub-cases in
   `effects_pty_tests.zig` to stay within macOS's 8 MiB debug test stack.
 

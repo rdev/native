@@ -54,20 +54,21 @@ pub const Selection = struct {
 };
 pub fn kineticSelection(policy: Policy, nodes: []const canvas.WidgetLayoutNode) Selection {
     comptime {
-        if (limits.max_canvas_widget_nodes_per_view != 1024) @compileError("update kinetic selection wire budget");
+        if (limits.max_compiled_policy_widget_nodes_per_view != 1024) @compileError("update kinetic selection wire budget");
     }
-    if (nodes.len > limits.max_canvas_widget_nodes_per_view) @panic("kinetic selection exceeds node budget");
-    var input: [16 + limits.max_canvas_widget_nodes_per_view]u8 = @splat(0);
+    var result: Selection = .{ .include = @splat(false) };
+    const limit = @min(nodes.len, limits.max_compiled_policy_widget_nodes_per_view);
+    if (limit == 0) return result;
+    var input: [16 + limits.max_compiled_policy_widget_nodes_per_view]u8 = @splat(0);
     input[0] = 101;
     input[1] = 6;
-    std.mem.writeInt(u32, input[8..12], @intCast(nodes.len), .little);
-    for (nodes, 0..) |node, i| input[16 + i] = nodeFacts(node);
-    var output: [8 + limits.max_canvas_widget_nodes_per_view]u8 = undefined;
-    if (policy(input[0 .. 16 + nodes.len], &output) != 8 + nodes.len or output[0] != 101 or output[1] != 6 or
-        output[2] != 0 or output[3] != 0 or std.mem.readInt(u32, output[4..8], .little) != nodes.len)
+    std.mem.writeInt(u32, input[8..12], @intCast(limit), .little);
+    for (nodes[0..limit], 0..) |node, i| input[16 + i] = nodeFacts(node);
+    var output: [8 + limits.max_compiled_policy_widget_nodes_per_view]u8 = undefined;
+    if (policy(input[0 .. 16 + limit], &output) != 8 + limit or output[0] != 101 or output[1] != 6 or
+        output[2] != 0 or output[3] != 0 or std.mem.readInt(u32, output[4..8], .little) != limit)
         @panic("invalid kinetic selection header");
-    var result: Selection = undefined;
-    for (result.include[0..nodes.len], 0..) |*include, i| {
+    for (result.include[0..limit], 0..) |*include, i| {
         if (output[8 + i] > 1) @panic("invalid kinetic selection capability");
         include.* = output[8 + i] == 1;
     }
