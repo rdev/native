@@ -8,11 +8,11 @@ is ProUI-specific policy that should not become an SDK default.
 
 ProUI ships against a tagged release of this fork, not a branch. Each
 release is an upstream release tag with the fork's changes applied, named
-`<upstream tag>-proui.<n>`, for example `v0.11.0-proui.1`. Apps depend on
+`<upstream tag>-proui.<n>`, for example `v0.11.1-proui.1`. Apps depend on
 the tag's source archive by URL and Zig package hash:
 
 ```sh
-zig fetch --save=native_sdk https://github.com/rdev/native/archive/refs/tags/v0.11.0-proui.1.tar.gz
+zig fetch --save=native_sdk https://github.com/rdev/native/archive/refs/tags/v0.11.1-proui.1.tar.gz
 ```
 
 ProUI records the release it uses in `packages/native-sdk/native-sdk.json`
@@ -38,7 +38,8 @@ instead, and the fork stops cutting releases.
 
 | Branch | What it is |
 | --- | --- |
-| `proui-0.11` | The release branch: upstream `v0.11.0` plus the whole series and the fork-only changes below. `v0.11.0-proui.1` tags its tip. This file lives here. |
+| `proui-0.11.1` | The release branch: upstream `v0.11.1` plus the whole series and the fork-only changes below. `v0.11.1-proui.1` tags its tip. This file lives here. |
+| `proui-0.11` | Previous release branch on upstream `v0.11.0` (`v0.11.0-proui.1`). |
 | `proui-runtime-next` | The series on upstream `main` `96943d4a`, before the `v0.11.0` rebase. |
 | `proui-runtime` | The v0.10.1-based branch ProUI built against before releases (extraction history). |
 | `proui-runtime-0.10.1` | Backup of `proui-runtime` before the first rebase. |
@@ -133,18 +134,26 @@ stand:
   general fixes are already extracted: the nested-disclosure settle fix in
   `fix/canvas-layout-and-render` and the revealing-accordion clip in
   `feat/canvas-typography-and-rounded-clips`.
-- **Test and Wasm path budgets.** The fork keeps 8192 chart path elements for
-  Wasm and test builds; upstream (and `perf/runtime-layout-and-motion`)
-  keep 2048.
-
-`feat/canvas-custom-control-seams` restores `tree_visible_bounds` after
-nested emission as well as the scrim viewport; the fork still restores only
-the scrim viewport, which leaves culling off for the rest of the outer tree
-after a nested call.
 
 Not yet proposed: `fix(macos): let open panels choose package documents`
 lets a file panel's extension filter accept package documents such as
 `.rtfd`. It is generic and fits PR 7.
+
+## v0.11.1 rebase & fixes
+
+Rebased the `proui-0.11` series cleanly onto upstream `v0.11.1` (`45b591e79`,
+Zig 0.16.0), and added four correctness fixes:
+
+- `emitWidgetTree` now saves and restores `tree_visible_bounds` across nested
+  painter calls, keeping culling intact for the rest of the outer tree.
+- Fixed by-value `RuntimeView` loop copies (`|stored|` / `|view|`) in
+  `window_views.zig`, `session_replay.zig`, and test helpers that overflowed
+  the thread stack in runtime/shell tests.
+- Restored the Wasm/test `max_chart_path_elements_per_frame` budget to 2048
+  (matching upstream and `perf/runtime-layout-and-motion`) while keeping
+  32768 for native desktop builds.
+- Reused a single `DirectFx` stack slot across sub-cases in
+  `effects_pty_tests.zig` to stay within macOS's 8 MiB debug test stack.
 
 ## v0.11.0 adaptation
 
@@ -171,14 +180,16 @@ authoritative; these keep both sides compiling and the policy wires stable:
 
 ## Verification
 
-On `proui-0.11` (`v0.11.0` base), macOS, Zig 0.16.0:
+On `proui-0.11.1` (`v0.11.1` base), macOS, Zig 0.16.0:
 
-- `zig build test-canvas` passes (1149 tests).
+- `zig build test-canvas` passes (1155/1155 tests).
+- All six core test shards (`test-core-shard-1` through `test-core-shard-6`)
+  pass, including the desktop runtime and shell suites.
+- macOS host suites (`test-macos-scroll-host`, `test-macos-scroll-drivers`,
+  `test-macos-widget-focus`, `test-macos-pointer-motion`,
+  `test-macos-text-keyboard`) pass.
 - All eight ProUI apps (catalog, minimal, and the six example apps) build
   in ReleaseFast against it.
-- The desktop runtime and shell test suites crash with a stack overflow in
-  `validateShellViewCreatePlan`. Not yet investigated; the fork's raised
-  test-build budgets are the likely cause.
 
 On the PR branches (`96943d4a` base):
 
