@@ -142,7 +142,7 @@ lets a file panel's extension filter accept package documents such as
 ## v0.11.1 rebase & fixes
 
 Rebased the `proui-0.11` series cleanly onto upstream `v0.11.1` (`45b591e79`,
-Zig 0.16.0), and added four correctness fixes:
+Zig 0.16.0), and added five correctness fixes:
 
 - `emitWidgetTree` now saves and restores `tree_visible_bounds` across nested
   painter calls, keeping culling intact for the rest of the outer tree.
