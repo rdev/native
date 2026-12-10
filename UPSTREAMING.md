@@ -148,10 +148,8 @@ Zig 0.16.0), and added four correctness fixes:
   painter calls, keeping culling intact for the rest of the outer tree.
 - Fixed by-value `RuntimeView` loop copies (`|stored|` / `|view|`) in
   `window_views.zig`, `session_replay.zig`, and test helpers that overflowed
-  the thread stack in runtime/shell tests.
-- Restored the Wasm/test `max_chart_path_elements_per_frame` budget to 2048
-  (matching upstream and `perf/runtime-layout-and-motion`) while keeping
-  32768 for native desktop builds.
+  the thread stack in runtime/shell tests (keeping the fork's 8192 Wasm/test
+  and 32768 desktop `max_chart_path_elements_per_frame` budgets intact).
 - Capped `scroll_mutation_policy.kineticSelection` at
   `max_compiled_policy_widget_nodes_per_view` (1024) so non-test desktop
   builds (2048-node budget) compile cleanly alongside compiled policies.
